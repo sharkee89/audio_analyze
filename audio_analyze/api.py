@@ -74,7 +74,9 @@ def get_max_detected_frequency(
 
 
 def get_audio_quality(
-    audio: AudioInput, threshold_db: float = DEFAULT_THRESHOLD_DB
+    audio: AudioInput,
+    threshold_db: float = DEFAULT_THRESHOLD_DB,
+    values: bool = False
 ) -> dict:
     backend_name, device, cuda_lib = _select_execution_target()
     mag_spec, sr = _prepare_stft(audio, device)
@@ -107,4 +109,14 @@ def get_audio_quality(
         flux=flux_spec.cpu().numpy(),
     )
     report["backend"] = backend_name
+    if values:
+        report["values"] = {
+            "freqs_hz": freqs.tolist(),
+            "mean_spec_db": spec_db.tolist(),
+            "rms": rms_spec.cpu().numpy().tolist(),
+            "spectral_centroid_hz": cent_spec.cpu().numpy().tolist(),
+            "spectral_flux": flux_spec.cpu().numpy().tolist(),
+            "hop_length": HOP_LENGTH,
+            "threshold_db": threshold_db,
+        }
     return report
