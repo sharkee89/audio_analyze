@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audio_analyze"
+version = "0.1.0"
+description = "High-performance GPU-accelerated audio quality & spectral analyzer with cpu/gpu implementation data"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "torch",
+    "numpy",
+    "librosa",
+]
+
+[tool.setuptools.packages.find]
+include = ["audio_analyze*"]
+
+[tool.setuptools.package-data]
+audio_analyze = ["cuda/*.cu"]
