@@ -1,0 +1,10 @@
+build/
+*.so
+*.dll
+*.exp
+*.lib
+__pycache__/
+.ipynb_checkpoints/
+*.mp3
+*.wav
+*.flac
