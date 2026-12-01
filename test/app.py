@@ -1,7 +1,5 @@
 import json
 from pathlib import Path
-import numpy as np
-import matplotlib.pyplot as plt
 import audio_analyze as aa
 
 audio_path = Path("")
