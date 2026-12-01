@@ -2,6 +2,7 @@ import ctypes
 import hashlib
 import os
 import platform
+import shutil
 import subprocess
 import warnings
 from pathlib import Path
@@ -20,6 +21,40 @@ def _get_cache_dir() -> Path:
     cache_dir = base / "audio_analyze"
     cache_dir.mkdir(parents=True, exist_ok=True)
     return cache_dir
+
+
+def _find_vcvars64() -> Optional[Path]:
+    program_files = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+    vswhere = Path(program_files) / "Microsoft Visual Studio" / "Installer" / "vswhere.exe"
+    if not vswhere.exists():
+        return None
+    try:
+        result = subprocess.run(
+            [
+                str(vswhere), "-latest", "-products", "*",
+                "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                "-property", "installationPath",
+            ],
+            check=True, capture_output=True, text=True,
+        )
+    except Exception:
+        return None
+    install_path = result.stdout.strip()
+    if not install_path:
+        return None
+    vcvars = Path(install_path) / "VC" / "Auxiliary" / "Build" / "vcvars64.bat"
+    return vcvars if vcvars.exists() else None
+
+
+def _run_nvcc(cmd: list[str], is_windows: bool) -> None:
+    if is_windows and shutil.which("cl") is None:
+        vcvars = _find_vcvars64()
+        if vcvars is None:
+            raise RuntimeError("cl.exe not found in PATH and no Visual Studio C++ tools detected")
+        cmd_line = f'call "{vcvars}" >nul && {subprocess.list2cmdline(cmd)}'
+        subprocess.run(cmd_line, check=True, capture_output=True, text=True, shell=True)
+        return
+    subprocess.run(cmd, check=True, capture_output=True, text=True)
 
 
 def get_cuda_lib() -> Optional[ctypes.CDLL]:
@@ -60,11 +95,11 @@ def get_cuda_lib() -> Optional[ctypes.CDLL]:
             "-o", str(lib_path),
         ]
         try:
-            subprocess.run(cmd, check=True, capture_output=True, text=True)
+            _run_nvcc(cmd, is_windows)
         except Exception as exc:
             warnings.warn(
-                f"[audio_analyze] nvcc kompilacija nije uspela ({exc}). "
-                "Prebacujem se na PyTorch fallback.",
+                f"[audio_analyze] nvcc compilation failed ({exc}). "
+                "Falling back to PyTorch.",
                 RuntimeWarning,
             )
             _CUDA_INIT_FAILED = True
@@ -81,8 +116,8 @@ def get_cuda_lib() -> Optional[ctypes.CDLL]:
         return _CACHED_LIB
     except Exception as exc:
         warnings.warn(
-            f"[audio_analyze] Neuspešno učitavanje CUDA biblioteke ({exc}). "
-            "Prebacujem se na PyTorch fallback.",
+            f"[audio_analyze] Failed to load CUDA library ({exc}). "
+            "Falling back to PyTorch.",
             RuntimeWarning,
         )
         _CUDA_INIT_FAILED = True

@@ -1,6 +1,12 @@
 #include <cuda_runtime.h>
 #include <math.h>
 
+#ifdef _WIN32
+#define DSP_EXPORT extern "C" __declspec(dllexport)
+#else
+#define DSP_EXPORT extern "C"
+#endif
+
 __global__ void temporal_metrics_kernel(const float* __restrict__ mag, float* __restrict__ rms_out, float* __restrict__ cent_out, float* __restrict__ flux_out, int F, int T, float df) {
   int t = blockIdx.x * blockDim.x + threadIdx.x;
   if (t >= T) return;
@@ -27,7 +33,7 @@ __global__ void temporal_metrics_kernel(const float* __restrict__ mag, float* __
   flux_out[t] = flux_sum;
 }
 
-extern "C" void run_temporal_metrics(const float* mag, float* rms_out, float* cent_out, float* flux_out, int F, int T, float df) {
+DSP_EXPORT void run_temporal_metrics(const float* mag, float* rms_out, float* cent_out, float* flux_out, int F, int T, float df) {
     int threads = 256;
     int blocks = (T + threads - 1) / threads;
     temporal_metrics_kernel<<<blocks, threads>>>(mag, rms_out, cent_out, flux_out, F, T, df);

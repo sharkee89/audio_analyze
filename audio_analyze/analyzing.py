@@ -37,25 +37,25 @@ def evaluate_audio_quality(
 
     if max_freq_hz <= 0.0 or rms_max < 1e-5:
         bandwidth_grade = "silent_or_empty"
-        estimated_source = "Tišina ili neispravan signal"
+        estimated_source = "Silence or invalid signal"
     elif max_freq_hz >= 19500.0 or freq_ratio >= 0.88:
         bandwidth_grade = "high"
-        estimated_source = "Lossless (WAV/FLAC) ili visok bitrejt (320 kbps MP3 / 256+ AAC)"
+        estimated_source = "Lossless (WAV/FLAC) or high bitrate (320 kbps MP3 / 256+ AAC)"
     elif max_freq_hz >= 17500.0:
         bandwidth_grade = "good"
-        estimated_source = "Srednje-visok bitrejt (192–256 kbps MP3/AAC)"
+        estimated_source = "Medium-high bitrate (192–256 kbps MP3/AAC)"
     elif max_freq_hz >= 15500.0:
         bandwidth_grade = "medium"
-        estimated_source = "Standardna kompresija (128–160 kbps MP3 — detektovan cutoff oko 16 kHz)"
+        estimated_source = "Standard compression (128–160 kbps MP3 — cutoff detected around 16 kHz)"
     else:
         bandwidth_grade = "low"
-        estimated_source = f"Nizak bitrejt ili ograničen opseg (cutoff na {max_freq_hz / 1000:.1f} kHz)"
+        estimated_source = f"Low bitrate or limited bandwidth (cutoff at {max_freq_hz / 1000:.1f} kHz)"
 
     warnings_list = []
     if rms_max < 1e-4:
-        warnings_list.append("Audio signal je gotovo potpuno tih.")
+        warnings_list.append("Audio signal is almost completely silent.")
     if rms_mean > 0 and (rms_max / max(rms_mean, 1e-8)) > 15.0 and flux_max > 50.0:
-        warnings_list.append("Detektovani nagli energetski pikovi (tranzijenti ili potencijalni klikovi).")
+        warnings_list.append("Sudden energy peaks detected (transients or potential clicks).")
 
     return {
         "quality_grade": bandwidth_grade,
