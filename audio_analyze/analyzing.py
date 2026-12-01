@@ -6,10 +6,6 @@ DEFAULT_THRESHOLD_DB = -85.0
 def find_max_frequency(
     spec_db: np.ndarray, freqs: np.ndarray, threshold_db: float = DEFAULT_THRESHOLD_DB
 ) -> float:
-    """
-    Pronalazi najvišu frekvenciju (Hz) gde najmanje 3 uzastopna frekvencijska
-    bina prelaze zadati energetski prag u dB (detekcija MP3/lossy cutoff-a).
-    """
     if len(spec_db) < 3:
         return 0.0
 
@@ -26,10 +22,6 @@ def evaluate_audio_quality(
     centroid: np.ndarray,
     flux: np.ndarray,
 ) -> dict:
-    """
-    Tumači sirove spektralne i vremenske metrike u strukturiran izveštaj
-    o kvalitetu i karakteristikama audio signala.
-    """
     nyquist = sample_rate / 2.0
     freq_ratio = max_freq_hz / nyquist if nyquist > 0 else 0.0
 
@@ -43,7 +35,6 @@ def evaluate_audio_quality(
     flux_mean = float(np.mean(flux))
     flux_max = float(np.max(flux))
 
-    # 1. Procena frekvencijskog opsega / kompresije (cutoff dijagnoza)
     if max_freq_hz <= 0.0 or rms_max < 1e-5:
         bandwidth_grade = "silent_or_empty"
         estimated_source = "Tišina ili neispravan signal"
@@ -60,7 +51,6 @@ def evaluate_audio_quality(
         bandwidth_grade = "low"
         estimated_source = f"Nizak bitrejt ili ograničen opseg (cutoff na {max_freq_hz / 1000:.1f} kHz)"
 
-    # 2. Provera dinamičkih anomalija
     warnings_list = []
     if rms_max < 1e-4:
         warnings_list.append("Audio signal je gotovo potpuno tih.")

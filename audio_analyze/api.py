@@ -21,9 +21,6 @@ HOP_LENGTH = 512
 
 
 def _prepare_stft(audio: AudioInput, device: torch.device) -> tuple[torch.Tensor, int]:
-    """
-    Učitava audio (iz fajla ili iz (y, sr) torke) i računa STFT magnitudu na zadatom uređaju.
-    """
     if isinstance(audio, tuple):
         y, sr = audio
         y = np.asarray(y, dtype=np.float32)
@@ -46,9 +43,6 @@ def _prepare_stft(audio: AudioInput, device: torch.device) -> tuple[torch.Tensor
 
 
 def _select_execution_target() -> tuple[str, torch.device, object]:
-    """
-    Bira CUDA C++ kernele ako su dostupni; u suprotnom radi fallback na PyTorch.
-    """
     cuda_lib = get_cuda_lib()
     if cuda_lib is not None:
         return "cuda", torch.device("cuda"), cuda_lib
@@ -62,10 +56,6 @@ def _select_execution_target() -> tuple[str, torch.device, object]:
 def get_max_detected_frequency(
     audio: AudioInput, threshold_db: float = DEFAULT_THRESHOLD_DB
 ) -> float:
-    """
-    Vraća najvišu detektovanu frekvenciju (u Hz) iznad zadatog dB praga.
-    Koristi CUDA C++ mean_spec_kernel kada je dostupan, uz automatski PyTorch fallback.
-    """
     backend_name, device, cuda_lib = _select_execution_target()
     mag_spec, sr = _prepare_stft(audio, device)
     F, _ = mag_spec.shape
@@ -86,10 +76,6 @@ def get_max_detected_frequency(
 def get_audio_quality(
     audio: AudioInput, threshold_db: float = DEFAULT_THRESHOLD_DB
 ) -> dict:
-    """
-    Izvršava kompletnu spektralnu i vremensku analizu pomoću oba kernela
-    (mean_spec + temporal_metrics) i vraća strukturiran izveštaj o kvalitetu zvuka.
-    """
     backend_name, device, cuda_lib = _select_execution_target()
     mag_spec, sr = _prepare_stft(audio, device)
     F, _ = mag_spec.shape
